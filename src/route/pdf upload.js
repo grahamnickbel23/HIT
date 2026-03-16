@@ -17,4 +17,6 @@ route.post(
 
 route.post("/read", asyncHandeller(pdfController.getPdfJson, "reading uploaded pdf"));
 
+route.post("/convert", upload.single("pdf"), asyncHandeller(pdfController.buildLatexPackage, "converting pdf to latex"));
+
 export default route;

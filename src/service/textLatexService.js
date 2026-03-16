@@ -1,25 +1,36 @@
-export default class TextLatexService {
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import dotenv from 'dotenv';
+dotenv.config();
 
-    static async convert(textBlocks) {
+const genAI = new GoogleGenerativeAI(process.env.API_KEY);
 
-        let latex = "";
+export async function textToLatexAgent(text) {
 
-        for (const block of textBlocks) {
+  const model = genAI.getGenerativeModel({
+    model: "gemini-2.5-flash"
+  });
 
-            const text = block.text.trim();
+  const prompt = `
+You are a LaTeX conversion engine.
 
-            if (!text) continue;
+Convert the given text into LaTeX.
 
-            // naive structure detection
-            if (text.length < 50) {
-                latex += `\\section{${text}}\n\n`;
-            } else {
-                latex += `${text}\n\n`;
-            }
+Rules:
+- Output ONLY valid LaTeX
+- Do NOT include \\documentclass or \\begin{document}
+- Preserve paragraph breaks
+- Detect headings and convert them to \\section or \\subsection
+- Convert bullet lists into \\begin{itemize}
+- Convert numbered lists into \\begin{enumerate}
+- Preserve inline math expressions
+- Do not explain anything
 
-        }
+TEXT:
+${text}
+`;
 
-        return latex;
-    }
+  const result = await model.generateContent(prompt);
+  const response = await result.response;
 
+  return response.text().trim();
 }
